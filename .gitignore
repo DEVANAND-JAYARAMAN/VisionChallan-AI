@@ -1,0 +1,25 @@
+# Ignore extracted datasets
+datasets/*/
+!datasets/*.zip
+
+# Ignore training outputs
+runs/
+
+# Ignore trained models
+*.pt
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Environment
+.env
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
