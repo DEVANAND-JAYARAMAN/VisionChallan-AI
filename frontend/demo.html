@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚦 VisionChallan AI - Demo</title>
+    <style>
+        /* Base styles and variables */
+        :root {
+            --primary-dark: #0a0a15;
+            --secondary-dark: #121220;
+            --accent-orange: #ff6b35;
+            --accent-blue: #2a9d8f;
+            --text-light: #f0f0f0;
+            --text-gray: #a0a0a0;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --transition-speed: 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary-dark));
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header styles */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--accent-orange), var(--accent-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+            font-weight: 300;
+        }
+
+        /* Main content layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* Camera section */
+        .camera-section {
+            animation: fadeInLeft 1s ease;
+        }
+
+        .camera-container {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+        }
+
+        .camera-placeholder {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .live-indicator {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--accent-orange);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 10;
+            animation: pulse 2s infinite;
+            font-size: 0.9rem;
+        }
+
+        .camera-feed img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .bounding-boxes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Bounding box styles */
+        .bounding-box {
+            position: absolute;
+            border: 2px solid var(--accent-orange);
+            border-radius: 4px;
+            animation: pulseBox 2s infinite;
+        }
+
+        .bounding-box.helmet {
+            border-color: var(--accent-blue);
+        }
+
+        /* Stats panel */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            animation: fadeInRight 1s ease;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent-orange), var(--accent-blue));
+        }
+
+        .stat-icon {
+            font-family: 'Material Icons';
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent-orange);
+        }
+
+        .stat-icon.helmet-icon {
+            color: var(--accent-blue);
+        }
+
+        .stat-icon.no-helmet-icon {
+            color: #e63946;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text-light);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            font-weight: 400;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 20px;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 107, 53, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0);
+            }
+        }
+
+        @keyframes pulseBox {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 5px rgba(255, 107, 53, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .camera-container {
+                max-width: 800px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+            
+            .stat-icon {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .header p {
+                font-size: 0.9rem;
+            }
+            
+            .stat-label {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🚦 VisionChallan AI</h1>
+            <p>Intelligent Traffic Violation Detection System</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Camera Feed Section -->
+            <section class="camera-section">
+                <div class="camera-container">
+                    <div class="camera-placeholder">
+                        <div class="live-indicator">LIVE</div>
+                        <div class="camera-feed">
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=450&q=80" alt="Live Camera Feed">
+                        </div>
+                        <div class="bounding-boxes">
+                            <!-- Bounding boxes will be added dynamically -->
+                            <div class="bounding-box helmet" style="left: 10px; top: 20px; width: 150px; height: 200px;">
+                                <div class="box-label" style="position: absolute; top: -25px; left: 0; background-color: #2a9d8f; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Helmet</div>
+                            </div>
+                            <div class="bounding-box" style="left: 300px; top: 150px; width: 180px; height: 250px;">
+                                <div class="box-label" style="position: absolute; top: -25px; left: 0; background-color: #e63946; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">No Helmet</div>
+                            </div>
+                            <div class="bounding-box helmet" style="left: 500px; top: 80px; width: 120px; height: 180px;">
+                                <div class="box-label" style="position: absolute; top: -25px; left: 0; background-color: #2a9d8f; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Helmet</div>
+                            </div>
+                            <div class="bounding-box" style="left: 700px; top: 220px; width: 200px; height: 280px;">
+                                <div class="box-label" style="position: absolute; top: -25px; left: 0; background-color: #e63946; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">No Helmet</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Panel -->
+            <section class="stats-panel">
+                <div class="stat-card">
+                    <div class="stat-icon helmet-icon">helmets</div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Helmet ✔</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon no-helmet-icon">no_helmet</div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">No Helmet ❌</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon vehicle-icon">directions_car</div>
+                    <div class="stat-value">42</div>
+                    <div class="stat-label">Vehicle Count</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon violation-icon">warning</div>
+                    <div class="stat-value">20</div>
+                    <div class="stat-label">Today's Violations</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon fps-icon">speed</div>
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Processing FPS</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon status-icon">check_circle</div>
+                    <div class="stat-value">Online</div>
+                    <div class="stat-label">Backend Status</div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>VisionChallan AI - Traffic Command Center Interface</p>
+        </footer>
+    </div>
+
+    <script>
+        // Simple JavaScript for demonstration
+        document.addEventListener('DOMContentLoaded', () => {
+            // Simulate real-time updates
+            setInterval(() => {
+                // Update stats periodically
+                const helmetValue = document.querySelector('.stat-card:nth-child(1) .stat-value');
+                const noHelmetValue = document.querySelector('.stat-card:nth-child(2) .stat-value');
+                const vehicleCount = document.querySelector('.stat-card:nth-child(3) .stat-value');
+                const violationsCount = document.querySelector('.stat-card:nth-child(4) .stat-value');
+                const fpsValue = document.querySelector('.stat-card:nth-child(5) .stat-value');
+                
+                // Simulate random updates
+                helmetValue.textContent = Math.floor(Math.random() * 20) + 10;
+                noHelmetValue.textContent = Math.floor(Math.random() * 15) + 5;
+                vehicleCount.textContent = Math.floor(Math.random() * 50) + 30;
+                violationsCount.textContent = Math.floor(Math.random() * 30) + 15;
+                fpsValue.textContent = Math.floor(Math.random() * 10) + 20;
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
