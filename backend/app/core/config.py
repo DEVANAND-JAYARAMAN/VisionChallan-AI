@@ -6,8 +6,8 @@ from typing import Optional
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 # Define paths
-MODEL_PATH = BASE_DIR / "app" / "models" / "helmet_detector_v1.pt"
-UPLOADS_DIR = BASE_DIR / "app" / "uploads"
+MODEL_PATH = BASE_DIR / "models" / "helmet_detector_v1.pt"
+UPLOADS_DIR = BASE_DIR / "uploads"
 
 # Create uploads directory if it doesn't exist
 UPLOADS_DIR.mkdir(exist_ok=True)
