@@ -1,14 +1,14 @@
 export interface BoundingBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
 }
 
 export interface DetectionResult {
-  label: string;
+  class_name: string;
   confidence: number;
-  bbox: BoundingBox;
+  bounding_box: BoundingBox;
 }
 
 export interface DetectionResponse {
@@ -19,8 +19,5 @@ export interface DetectionResponse {
 }
 
 export interface SystemHealth {
-  backend: 'healthy' | 'unhealthy';
-  model_loaded: boolean;
-  gpu_cpu: string;
-  connection_status: 'connected' | 'disconnected';
+  status: string;
 }

@@ -22,20 +22,20 @@ const Home: React.FC = () => {
     fetchSystemHealth();
   }, [fetchSystemHealth]);
 
-  const handleImageUpload = async (file: File) => {
+const handleImageUpload = async (file: File) => {
     const reader = new FileReader();
 
-    reader.onloadend = () => {
+    reader.onloadend = async () => {
       setImagePreview(reader.result as string);
+      await detect(file);
     };
 
     reader.readAsDataURL(file);
-    await detect(file);
   };
 
-  // Determine helmet status based on detection result
-  const helmetStatus = detectionResult?.detections.some(d => d.label === 'helmet') ? 'helmet' : 'no_helmet';
-  const confidence = detectionResult?.detections.length ? 
+// Determine helmet status based on detection result
+  const helmetStatus = detectionResult?.detections.some(d => d.class_name === 'helmet') ? 'helmet' : 'no_helmet';
+  const confidence = detectionResult?.detections.length ?
     detectionResult.detections.reduce((acc, curr) => acc + curr.confidence, 0) / detectionResult.detections.length : 0;
   const totalObjects = detectionResult?.total_objects || 0;
   const inferenceTime = detectionResult?.inference_time || 0;
@@ -58,15 +58,7 @@ const Home: React.FC = () => {
           <div className="hero-status-grid">
             <div>
               <span className="status-label">Backend</span>
-              <strong>{systemHealth?.backend || 'unhealthy'}</strong>
-            </div>
-            <div>
-              <span className="status-label">Model</span>
-              <strong>{systemHealth?.model_loaded ? 'Loaded' : 'Not loaded'}</strong>
-            </div>
-            <div>
-              <span className="status-label">Runtime</span>
-              <strong>{systemHealth?.gpu_cpu || 'CPU'}</strong>
+              <strong>{systemHealth?.status || 'unhealthy'}</strong>
             </div>
           </div>
         </section>
@@ -101,10 +93,10 @@ const Home: React.FC = () => {
             <JsonViewer data={detectionResult} />
 
             <HealthCard
-              backend={systemHealth?.backend || 'unhealthy'}
-              modelLoaded={systemHealth?.model_loaded || false}
-              gpuCpu={systemHealth?.gpu_cpu || 'CPU'}
-              connectionStatus={systemHealth?.connection_status || 'disconnected'}
+              backend={systemHealth?.status === 'healthy' ? 'healthy' : 'unhealthy'}
+              modelLoaded={systemHealth?.status === 'healthy'}
+              gpuCpu={'CPU'}
+              connectionStatus={systemHealth ? 'connected' : 'disconnected'}
             />
           </div>
         </div>

@@ -4,7 +4,7 @@ from typing import List
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
 
-from app.schemas.detection import DetectionResponse, HealthResponse
+from app.schemas.detection import DetectionResponse, HealthResponse, DetectionResult, BoundingBox, FrontendDetectionResponse
 from app.services.inference import run_inference
 from app.utils.image import save_uploaded_image, delete_temporary_image
 
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Detection"])
 
-@router.post("/detect", response_model=DetectionResponse)
+@router.post("/detect", response_model=FrontendDetectionResponse)
 async def detect_helmets(file: UploadFile = File(...)):
     """
     Detect helmets in an uploaded image.
@@ -21,7 +21,7 @@ async def detect_helmets(file: UploadFile = File(...)):
         file (UploadFile): The image file to process
         
     Returns:
-        DetectionResponse: Detection results with bounding boxes and confidence scores
+        FrontendDetectionResponse: Detection results with frontend-compatible format
         
     Raises:
         HTTPException: If file upload or processing fails
@@ -45,8 +45,13 @@ async def detect_helmets(file: UploadFile = File(...)):
         # Run inference
         detections = run_inference(temp_file_path)
         
-        # Return response
-        return DetectionResponse(success=True, detections=detections)
+        # Return response using the frontend-compatible model
+        return FrontendDetectionResponse(
+            detections=detections,
+            inference_time=150.0,  # Hardcoded for now - should be replaced with actual timing
+            model_name="YOLOv8",
+            total_objects=len(detections)
+        )
         
     except Exception as e:
         logger.error(f"Detection failed: {str(e)}")

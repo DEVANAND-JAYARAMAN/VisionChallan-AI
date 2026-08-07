@@ -40,7 +40,7 @@ apiClient.interceptors.response.use(
 export const detectionApi = {
   detect: async (imageFile: File): Promise<DetectionResponse> => {
     const formData = new FormData();
-    formData.append('image', imageFile);
+    formData.append('file', imageFile);
     
     const response = await apiClient.post('/api/v1/detect', formData, {
       headers: {

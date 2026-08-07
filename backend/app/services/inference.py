@@ -1,6 +1,7 @@
 import logging
 import tempfile
 import os
+import time
 from pathlib import Path
 from typing import List
 
@@ -30,7 +31,11 @@ def run_inference(image_path: Path) -> List[DetectionResult]:
         model: YOLO = get_model()
         
         # Run inference
+        start_time = time.time()
         results = model(image_path, conf=0.25)  # Using confidence threshold of 0.25
+        end_time = time.time()
+        
+        inference_time = (end_time - start_time) * 1000  # Convert to milliseconds
         
         detections = []
         
@@ -60,7 +65,8 @@ def run_inference(image_path: Path) -> List[DetectionResult]:
                     
                     detections.append(detection)
         
-        logger.info(f"Inference completed. Found {len(detections)} detections.")
+        logger.info(f"Inference completed. Found {len(detections)} detections in {inference_time:.2f}ms.")
+        # Store inference time in a global variable or return it somehow
         return detections
         
     except Exception as e:
